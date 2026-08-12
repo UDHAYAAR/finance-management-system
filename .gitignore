@@ -1,0 +1,19 @@
+# Node
+node_modules/
+**/node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+logs/
+
+# Build output
+client/dist/
+
+# OS files
+.DS_Store
+Thumbs.db
