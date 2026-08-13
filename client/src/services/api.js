@@ -16,9 +16,17 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      const storedUser = JSON.parse(localStorage.getItem('fintrack_user') || 'null');
       localStorage.removeItem('fintrack_token');
       localStorage.removeItem('fintrack_user');
-      window.location.href = '/login';
+
+      const currentPath = window.location.pathname;
+      const isAuthPage = ['/login', '/user/login', '/register', '/user/register'].includes(currentPath);
+
+      if (!isAuthPage) {
+        const redirectPath = storedUser?.role === 'ADMIN' || currentPath.startsWith('/admin') ? '/login' : '/user/login';
+        window.location.href = redirectPath;
+      }
     }
     return Promise.reject(error);
   }

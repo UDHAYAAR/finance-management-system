@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Customer = require('../models/Customer');
+const Registration = require('../models/Registration');
 
 const signToken = (user) => {
   const secret = process.env.JWT_SECRET;
@@ -20,25 +21,34 @@ const signToken = (user) => {
 const register = async (req, res) => {
   try {
     const { username, password, email } = req.body;
+    const normalizedUsername = String(username || '').trim();
+    const normalizedEmail = email ? String(email).trim().toLowerCase() : null;
     const role = 'CUSTOMER'; // Force role to CUSTOMER for public registration
 
-    if (!username || !password) {
+    if (!normalizedUsername || !password) {
       return res.status(400).json({ message: 'Username and password are required.' });
     }
 
-    if (await User.findOne({ username })) {
+    if (await User.findOne({ username: normalizedUsername.toLowerCase() })) {
       return res.status(409).json({ message: 'Username already exists.' });
     }
 
-    if (email && (await User.findOne({ email }))) {
+    if (normalizedEmail && (await User.findOne({ email: normalizedEmail }))) {
       return res.status(409).json({ message: 'Email already exists.' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await User.create({
-      username,
-      email,
+      username: normalizedUsername,
+      email: normalizedEmail,
       password: hashedPassword,
+      role,
+    });
+
+    await Registration.create({
+      username: normalizedUsername,
+      email: normalizedEmail,
+      password,
       role,
     });
 

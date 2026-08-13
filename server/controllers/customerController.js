@@ -47,23 +47,25 @@ const getCustomerById = async (req, res) => {
 const addCustomer = async (req, res) => {
   try {
     const { name, address, phone, email, username, password, status = 'ACTIVE' } = req.body;
+    const normalizedUsername = String(username || '').trim();
+    const normalizedEmail = String(email || '').trim().toLowerCase();
 
-    if (!name || !address || !phone || !email || !username || !password) {
+    if (!name || !address || !phone || !normalizedEmail || !normalizedUsername || !password) {
       return res.status(400).json({ message: 'Please fill in all required fields.' });
     }
 
-    if (await User.findOne({ username })) {
+    if (await User.findOne({ username: normalizedUsername.toLowerCase() })) {
       return res.status(409).json({ message: 'Username already exists.' });
     }
 
-    if (await Customer.findOne({ email })) {
+    if (await Customer.findOne({ email: normalizedEmail })) {
       return res.status(409).json({ message: 'Email already exists.' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const customerUser = await User.create({
-      username,
-      email,
+      username: normalizedUsername,
+      email: normalizedEmail,
       password: hashedPassword,
       role: 'CUSTOMER',
     });

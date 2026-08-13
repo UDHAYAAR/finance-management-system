@@ -7,7 +7,13 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 
 import AdminDashboard from './pages/AdminDashboard';
+import AdminCustomers from './pages/AdminCustomers';
+import AdminPayments from './pages/AdminPayments';
+import AdminNotifications from './pages/AdminNotifications';
+import Reports from './pages/Reports';
+import TransactionHistory from './pages/TransactionHistory';
 import CustomerDashboard from './pages/CustomerDashboard';
+import CustomerPayment from './pages/CustomerPayment';
 
 function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
@@ -17,7 +23,7 @@ function ProtectedRoute({ children, role }) {
   }
 
   if (!user) {
-    return <Navigate to="/user/login" replace />;
+    return role === 'ADMIN' ? <Navigate to="/login" replace /> : <Navigate to="/user/login" replace />;
   }
 
   if (role && user.role !== role) {
@@ -88,6 +94,61 @@ function App() {
           element={
             <ProtectedRoute role="ADMIN">
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/customers"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminCustomers />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/payments"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminPayments />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/transactions"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <TransactionHistory />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/notifications"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <AdminNotifications />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute role="ADMIN">
+              <Reports />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Customer Payment */}
+        <Route
+          path="/customer/payment"
+          element={
+            <ProtectedRoute role="CUSTOMER">
+              <CustomerPayment />
             </ProtectedRoute>
           }
         />
